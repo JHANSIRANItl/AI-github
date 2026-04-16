@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Form</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .container {
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            padding: 24px 32px;
+            width: 100%;
+            max-width: 420px;
+        }
+        h1 {
+            margin-top: 0;
+            font-size: 24px;
+            color: #333;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 18px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            color: #444;
+            font-weight: 600;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+        .error {
+            color: #dc2626;
+            margin-top: 6px;
+            font-size: 14px;
+        }
+        .submit-btn {
+            width: 100%;
+            border: none;
+            background: #2563eb;
+            color: #fff;
+            padding: 14px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        .submit-btn:hover {
+            background: #1d4ed8;
+        }
+        .success-message {
+            color: #166534;
+            background: #dcfce7;
+            border: 1px solid #bbf7d0;
+            padding: 12px 14px;
+            border-radius: 8px;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Registration Form</h1>
+        <form id="registrationForm" novalidate>
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" placeholder="Your full name" required minlength="2">
+                <div class="error" id="nameError"></div>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" required>
+                <div class="error" id="emailError"></div>
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" placeholder="123-456-7890" required pattern="^\d{3}[- ]?\d{3}[- ]?\d{4}$">
+                <div class="error" id="phoneError"></div>
+            </div>
+            <div class="form-group">
+                <label for="className">Class</label>
+                <select id="className" name="className" required>
+                    <option value="">Select a class</option>
+                    <option value="beginner">Beginner</option>
+                    <option value="intermediate">Intermediate</option>
+                    <option value="advanced">Advanced</option>
+                </select>
+                <div class="error" id="classError"></div>
+            </div>
+            <button type="submit" class="submit-btn">Register</button>
+        </form>
+        <div id="successMessage" class="success-message" style="display: none;">Registration successful!</div>
+    </div>
+
+    <script>
+        const form = document.getElementById('registrationForm');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const phoneInput = document.getElementById('phone');
+        const classInput = document.getElementById('className');
+
+        const nameError = document.getElementById('nameError');
+        const emailError = document.getElementById('emailError');
+        const phoneError = document.getElementById('phoneError');
+        const classError = document.getElementById('classError');
+        const successMessage = document.getElementById('successMessage');
+
+        function validateEmail(value) {
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return emailPattern.test(value);
+        }
+
+        function validatePhone(value) {
+            const phonePattern = /^\d{3}[- ]?\d{3}[- ]?\d{4}$/;
+            return phonePattern.test(value);
+        }
+
+        function clearErrors() {
+            nameError.textContent = '';
+            emailError.textContent = '';
+            phoneError.textContent = '';
+            classError.textContent = '';
+            successMessage.style.display = 'none';
+        }
+
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+            clearErrors();
+            let isValid = true;
+
+            if (!nameInput.value.trim() || nameInput.value.trim().length < 2) {
+                nameError.textContent = 'Please enter a valid name (at least 2 characters).';
+                isValid = false;
+            }
+
+            if (!validateEmail(emailInput.value.trim())) {
+                emailError.textContent = 'Please enter a valid email address.';
+                isValid = false;
+            }
+
+            if (!validatePhone(phoneInput.value.trim())) {
+                phoneError.textContent = 'Please enter a valid phone number in the format 123-456-7890.';
+                isValid = false;
+            }
+
+            if (!classInput.value) {
+                classError.textContent = 'Please select a class.';
+                isValid = false;
+            }
+
+            if (isValid) {
+                successMessage.style.display = 'block';
+                successMessage.textContent = 'Registration successful!';
+                form.reset();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registered Students and Teachers</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8fafc;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        .search-bar {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        #searchInput {
+            padding: 10px;
+            width: 300px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #f4f4f4;
+            font-weight: bold;
+        }
+        .pagination {
+            text-align: center;
+            margin-top: 20px;
+        }
+        .pagination button {
+            padding: 8px 12px;
+            margin: 0 5px;
+            border: 1px solid #ccc;
+            background: #fff;
+            cursor: pointer;
+            border-radius: 4px;
+        }
+        .pagination button.active {
+            background: #007bff;
+            color: white;
+        }
+        .tabs {
+            margin-bottom: 20px;
+        }
+        .tab-button {
+            padding: 10px 20px;
+            border: none;
+            background: #f4f4f4;
+            cursor: pointer;
+            border-radius: 4px 4px 0 0;
+        }
+        .tab-button.active {
+            background: #fff;
+            border-bottom: 2px solid #007bff;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .form-section {
+            margin-bottom: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Registration and List</h1>
+        
+        <div class="tabs">
+            <button class="tab-button active" onclick="showTab('list')">List</button>
+            <button class="tab-button" onclick="showTab('studentForm')">Student Registration</button>
+            <button class="tab-button" onclick="showTab('teacherForm')">Teacher Registration</button>
+        </div>
+
+        <div id="list" class="tab-content active">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search by name, email, phone, subject, or class..." onkeyup="filterTable()">
+            </div>
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Subject/Class</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Data will be populated by JavaScript -->
+                </tbody>
+            </table>
+            <div class="pagination" id="pagination"></div>
+        </div>
+
+        <div id="studentForm" class="tab-content">
+            <div class="form-section">
+                <h2>Student Registration</h2>
+                <form id="studentRegForm" novalidate>
+                    <label>Name: <input type="text" id="sName" required></label><br>
+                    <label>Email: <input type="email" id="sEmail" required></label><br>
+                    <label>Phone: <input type="tel" id="sPhone" required></label><br>
+                    <label>Class: 
+                        <select id="sClass" required>
+                            <option value="">Select</option>
+                            <option value="Beginner">Beginner</option>
+                            <option value="Intermediate">Intermediate</option>
+                            <option value="Advanced">Advanced</option>
+                        </select>
+                    </label><br>
+                    <button type="submit">Register Student</button>
+                </form>
+            </div>
+        </div>
+
+        <div id="teacherForm" class="tab-content">
+            <div class="form-section">
+                <h2>Teacher Registration</h2>
+                <form id="teacherRegForm" novalidate>
+                    <label>Name: <input type="text" id="tName" required></label><br>
+                    <label>Email: <input type="email" id="tEmail" required></label><br>
+                    <label>Phone: <input type="tel" id="tPhone" required></label><br>
+                    <label>Subject: <input type="text" id="tSubject" required></label><br>
+                    <button type="submit">Register Teacher</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        const itemsPerPage = 10;
+        let allData = [];
+        let filteredData = [];
+
+        // Demo data (15 entries)
+        const demoData = [
+            { type: 'Student', name: 'Alice Johnson', email: 'alice@example.com', phone: '123-456-7890', subjectClass: 'Beginner' },
+            { type: 'Teacher', name: 'Bob Smith', email: 'bob@example.com', phone: '123-456-7891', subjectClass: 'Math' },
+            { type: 'Student', name: 'Charlie Brown', email: 'charlie@example.com', phone: '123-456-7892', subjectClass: 'Intermediate' },
+            { type: 'Teacher', name: 'Diana Prince', email: 'diana@example.com', phone: '123-456-7893', subjectClass: 'Science' },
+            { type: 'Student', name: 'Eve Wilson', email: 'eve@example.com', phone: '123-456-7894', subjectClass: 'Advanced' },
+            { type: 'Teacher', name: 'Frank Miller', email: 'frank@example.com', phone: '123-456-7895', subjectClass: 'History' },
+            { type: 'Student', name: 'Grace Lee', email: 'grace@example.com', phone: '123-456-7896', subjectClass: 'Beginner' },
+            { type: 'Teacher', name: 'Henry Ford', email: 'henry@example.com', phone: '123-456-7897', subjectClass: 'English' },
+            { type: 'Student', name: 'Ivy Chen', email: 'ivy@example.com', phone: '123-456-7898', subjectClass: 'Intermediate' },
+            { type: 'Teacher', name: 'Jack Ryan', email: 'jack@example.com', phone: '123-456-7899', subjectClass: 'Physics' },
+            { type: 'Student', name: 'Kate Adams', email: 'kate@example.com', phone: '123-456-7800', subjectClass: 'Advanced' },
+            { type: 'Teacher', name: 'Liam Taylor', email: 'liam@example.com', phone: '123-456-7801', subjectClass: 'Chemistry' },
+            { type: 'Student', name: 'Mia Davis', email: 'mia@example.com', phone: '123-456-7802', subjectClass: 'Beginner' },
+            { type: 'Teacher', name: 'Noah Garcia', email: 'noah@example.com', phone: '123-456-7803', subjectClass: 'Biology' },
+            { type: 'Student', name: 'Olivia Martinez', email: 'olivia@example.com', phone: '123-456-7804', subjectClass: 'Intermediate' }
+        ];
+
+        // Load data from localStorage or use demo
+        function loadData() {
+            const stored = localStorage.getItem('registrations');
+            allData = stored ? JSON.parse(stored) : demoData;
+            filteredData = [...allData];
+            renderTable();
+        }
+
+        function saveData() {
+            localStorage.setItem('registrations', JSON.stringify(allData));
+        }
+
+        function renderTable() {
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageData = filteredData.slice(start, end);
+
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            pageData.forEach(item => {
+                const row = `<tr>
+                    <td>${item.type}</td>
+                    <td>${item.name}</td>
+                    <td>${item.email}</td>
+                    <td>${item.phone}</td>
+                    <td>${item.subjectClass}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+
+            renderPagination();
+        }
+
+        function renderPagination() {
+            const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+            const pagination = document.getElementById('pagination');
+            pagination.innerHTML = '';
+
+            for (let i = 1; i <= totalPages; i++) {
+                const button = document.createElement('button');
+                button.textContent = i;
+                button.classList.toggle('active', i === currentPage);
+                button.onclick = () => {
+                    currentPage = i;
+                    renderTable();
+                };
+                pagination.appendChild(button);
+            }
+        }
+
+        function filterTable() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            filteredData = allData.filter(item =>
+                item.name.toLowerCase().includes(query) ||
+                item.email.toLowerCase().includes(query) ||
+                item.phone.includes(query) ||
+                item.subjectClass.toLowerCase().includes(query)
+            );
+            currentPage = 1;
+            renderTable();
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            document.querySelector(`[onclick="showTab('${tabName}')"]`).classList.add('active');
+        }
+
+        // Form submissions
+        document.getElementById('studentRegForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const student = {
+                type: 'Student',
+                name: document.getElementById('sName').value,
+                email: document.getElementById('sEmail').value,
+                phone: document.getElementById('sPhone').value,
+                subjectClass: document.getElementById('sClass').value
+            };
+            allData.push(student);
+            saveData();
+            loadData();
+            this.reset();
+            showTab('list');
+        });
+
+        document.getElementById('teacherRegForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const teacher = {
+                type: 'Teacher',
+                name: document.getElementById('tName').value,
+                email: document.getElementById('tEmail').value,
+                phone: document.getElementById('tPhone').value,
+                subjectClass: document.getElementById('tSubject').value
+            };
+            allData.push(teacher);
+            saveData();
+            loadData();
+            this.reset();
+            showTab('list');
+        });
+
+        // Initialize
+        loadData();
+    </script>
+</body>
+</html>

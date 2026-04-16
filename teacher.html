@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Registration</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #eef2ff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .form-container {
+            background: #ffffff;
+            padding: 28px 30px;
+            border-radius: 14px;
+            box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12);
+            width: 100%;
+            max-width: 460px;
+        }
+        h1 {
+            margin: 0 0 20px;
+            font-size: 24px;
+            color: #1f2937;
+            text-align: center;
+        }
+        .field-group {
+            margin-bottom: 18px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #334155;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 15px;
+            color: #0f172a;
+            box-sizing: border-box;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+        }
+        .error {
+            color: #b91c1c;
+            font-size: 14px;
+            margin-top: 6px;
+        }
+        .submit-btn {
+            width: 100%;
+            border: none;
+            background: #4f46e5;
+            color: #ffffff;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        .submit-btn:hover {
+            background: #4338ca;
+        }
+        .success {
+            display: none;
+            margin-top: 18px;
+            padding: 14px 16px;
+            border-radius: 10px;
+            background: #ecfdf5;
+            color: #166534;
+            border: 1px solid #d1fae5;
+        }
+    </style>
+</head>
+<body>
+    <div class="form-container">
+        <h1>Teacher Registration</h1>
+        <form id="teacherForm" novalidate>
+            <div class="field-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" placeholder="Enter your name" required>
+                <div class="error" id="nameError"></div>
+            </div>
+            <div class="field-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" required>
+                <div class="error" id="emailError"></div>
+            </div>
+            <div class="field-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" placeholder="123-456-7890" required>
+                <div class="error" id="phoneError"></div>
+            </div>
+            <div class="field-group">
+                <label for="subject">Subject</label>
+                <input type="text" id="subject" name="subject" placeholder="Enter your subject" required>
+                <div class="error" id="subjectError"></div>
+            </div>
+            <button type="submit" class="submit-btn">Register</button>
+        </form>
+        <div id="successMessage" class="success">Teacher registration completed successfully.</div>
+    </div>
+
+    <script>
+        const form = document.getElementById('teacherForm');
+        const nameInput = document.getElementById('name');
+        const emailInput = document.getElementById('email');
+        const phoneInput = document.getElementById('phone');
+        const subjectInput = document.getElementById('subject');
+
+        const nameError = document.getElementById('nameError');
+        const emailError = document.getElementById('emailError');
+        const phoneError = document.getElementById('phoneError');
+        const subjectError = document.getElementById('subjectError');
+        const successMessage = document.getElementById('successMessage');
+
+        function validateEmail(email) {
+            const pattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            return pattern.test(email);
+        }
+
+        function validatePhone(phone) {
+            const pattern = /^\d{3}[- ]?\d{3}[- ]?\d{4}$/;
+            return pattern.test(phone);
+        }
+
+        function resetErrors() {
+            nameError.textContent = '';
+            emailError.textContent = '';
+            phoneError.textContent = '';
+            subjectError.textContent = '';
+            successMessage.style.display = 'none';
+        }
+
+        form.addEventListener('submit', function(event) {
+            event.preventDefault();
+            resetErrors();
+            let valid = true;
+
+            if (!nameInput.value.trim() || nameInput.value.trim().length < 2) {
+                nameError.textContent = 'Please enter a valid name.';
+                valid = false;
+            }
+
+            if (!validateEmail(emailInput.value.trim())) {
+                emailError.textContent = 'Please enter a valid email address.';
+                valid = false;
+            }
+
+            if (!validatePhone(phoneInput.value.trim())) {
+                phoneError.textContent = 'Please enter a valid phone number (123-456-7890).';
+                valid = false;
+            }
+
+            if (!subjectInput.value.trim()) {
+                subjectError.textContent = 'Please enter your teaching subject.';
+                valid = false;
+            }
+
+            if (valid) {
+                successMessage.style.display = 'block';
+                form.reset();
+            }
+        });
+    </script>
+</body>
+</html>
